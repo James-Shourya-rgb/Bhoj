@@ -1,0 +1,30 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Parameters:
+  StaffKey:
+    Type: String
+    NoEcho: true
+    MinLength: 24
+    AllowedPattern: '[A-Za-z0-9_-]+'
+Resources:
+  Weddings:
+    Type: AWS::Serverless::SimpleTable
+  Backend:
+    Type: AWS::Serverless::Function
+    Properties:
+      Runtime: python3.12
+      Handler: server.handler
+      CodeUri: bundle/
+      Timeout: 10
+      Environment:
+        Variables:
+          TABLE: !Ref Weddings
+          ACCESS_KEY: !Ref StaffKey
+      Policies:
+        - DynamoDBCrudPolicy:
+            TableName: !Ref Weddings
+      FunctionUrlConfig:
+        AuthType: NONE
+Outputs:
+  Endpoint:
+    Value: !GetAtt BackendUrl.FunctionUrl
